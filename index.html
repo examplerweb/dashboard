@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Ventas de Calzado</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        background: #0a0a0a;
+        color: #ffffff;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: cyan;
+        text-shadow: 0 0 10px cyan;
+    }
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .card {
+        background: #111;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 0 15px rgba(0,255,255,0.3);
+    }
+
+    select {
+        background: black;
+        color: magenta;
+        border: 2px solid magenta;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 16px;
+        box-shadow: 0 0 10px magenta;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th, td {
+        padding: 8px;
+        text-align: center;
+        border-bottom: 1px solid #333;
+    }
+
+    th {
+        color: yellow;
+        text-shadow: 0 0 5px yellow;
+    }
+
+    .metric {
+        font-size: 22px;
+        color: cyan;
+        text-shadow: 0 0 8px cyan;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #777;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>📊 Dashboard de Ventas de Calzado</h1>
+
+<div style="text-align:center;">
+    <label>Filtrar por categoría:</label>
+    <select id="categoryFilter" onchange="updateDashboard()">
+        <option value="Todos">Todos</option>
+    </select>
+</div>
+
+<div class="dashboard">
+    <div class="card">
+        <p class="metric" id="totalUnits">Unidades Vendidas: 0</p>
+        <p class="metric" id="totalRevenue">Ingresos: $0</p>
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3 style="color:magenta;">Detalle de Ventas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mes</th>
+                    <th>Producto</th>
+                    <th>Unidades</th>
+                    <th>Ingresos</th>
+                </tr>
+            </thead>
+            <tbody id="salesTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<footer>
+    Dashboard Neon · Simulación de Ventas Anuales
+</footer>
+
+<script>
+const data = [
+    {mes:"Enero",producto:"Urban Flow",categoria:"Tenis casual",unidades:94,precio:1199},
+    {mes:"Febrero",producto:"Street Pulse",categoria:"Tenis casual",unidades:70,precio:1349},
+    {mes:"Marzo",producto:"Velocity Pro",categoria:"Tenis deportivos",unidades:88,precio:1899},
+    {mes:"Abril",producto:"Endurance X",categoria:"Tenis deportivos",unidades:65,precio:1749},
+    {mes:"Mayo",producto:"Executive Classic",categoria:"Zapato formal",unidades:40,precio:1999},
+    {mes:"Junio",producto:"Oxford Prime",categoria:"Zapato formal",unidades:35,precio:2299},
+    {mes:"Julio",producto:"Urban Trek",categoria:"Bota urbana",unidades:55,precio:2499},
+    {mes:"Agosto",producto:"Iron Walk",categoria:"Bota casual",unidades:60,precio:2299},
+    {mes:"Septiembre",producto:"Relax Step",categoria:"Sandalia",unidades:90,precio:899},
+    {mes:"Octubre",producto:"Beach Comfort",categoria:"Sandalia",unidades:110,precio:699},
+    {mes:"Noviembre",producto:"Neo Luxe",categoria:"Tenis premium",unidades:30,precio:2999},
+    {mes:"Diciembre",producto:"Elite Motion",categoria:"Tenis fashion",unidades:45,precio:2799}
+];
+
+let chart;
+
+function initCategories() {
+    const categories = [...new Set(data.map(d => d.categoria))];
+    const select = document.getElementById("categoryFilter");
+    categories.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+    });
+}
+
+function updateDashboard() {
+    const category = document.getElementById("categoryFilter").value;
+    const filtered = category === "Todos" ? data : data.filter(d => d.categoria === category);
+
+    let totalUnits = 0;
+    let totalRevenue = 0;
+
+    const table = document.getElementById("salesTable");
+    table.innerHTML = "";
+
+    filtered.forEach(d => {
+        const revenue = d.unidades * d.precio;
+        totalUnits += d.unidades;
+        totalRevenue += revenue;
+
+        table.innerHTML += `
+            <tr>
+                <td>${d.mes}</td>
+                <td>${d.producto}</td>
+                <td>${d.unidades}</td>
+                <td>$${revenue.toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("totalUnits").textContent = `Unidades Vendidas: ${totalUnits}`;
+    document.getElementById("totalRevenue").textContent = `Ingresos: $${totalRevenue.toLocaleString()}`;
+
+    const labels = filtered.map(d => d.mes);
+    const values = filtered.map(d => d.unidades);
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("salesChart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{
+                label: "Unidades Vendidas",
+                data: values,
+                borderColor: "cyan",
+                backgroundColor: "rgba(0,255,255,0.2)",
+                tension: 0.3
+            }]
+        }
+    });
+}
+
+initCategories();
+updateDashboard();
+</script>
+
+</body>
+</html>
